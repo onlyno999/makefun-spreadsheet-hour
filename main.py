@@ -1,17 +1,15 @@
-"""One Spreadsheet Formula That Saves an Hour.
+"""One spreadsheet formula that saves an hour of list cleaning."""
 
-The formula cleans a messy pasted email list in one spill: it trims
-spaces, lowercases, drops blanks and duplicates, drops anything with
-no @, and sorts. That is the hour of find-replace and dedupe by hand.
-"""
 import os
 
-TEXT = """THE FORMULA (Google Sheets; Excel 365 identical)
+ENTRY = """THE FORMULA (Google Sheets; Excel 365 identical)
 =SORT(UNIQUE(FILTER(LOWER(TRIM(A2:A500)),ISNUMBER(SEARCH("@",A2:A500)))))
 
-Paste raw addresses in A2:A500, put this in C2: the clean list spills
-down column C. It trims, lowercases, drops blanks, duplicates and
-anything with no @, then sorts: an hour of deduping by hand, gone.
+Paste the messy addresses in A2:A500 and put the formula in C2.
+A clean list spills down column C: trimmed, lowercased, blanks and
+duplicates removed, anything without @ dropped, then sorted A-Z.
+That replaces an hour of find-replace, dedupe and sorting by hand,
+and it updates itself every time somebody pastes a fresh list in.
 
 EXAMPLE
 A (pasted)         C (spills out)
@@ -22,24 +20,26 @@ BOB@mail.com       cy@mail.com
  cy@mail.com
 
 WHEN TO USE IT
-Any sign-up, RSVP or customer list pasted from three places when you
-need one clean mailing list.
+Any sign-up, RSVP or customer list pasted from three places when
+you need one clean mailing list before you send anything.
 
-ERROR CHECKLIST
-- #CALC! / empty: no cell holds @, or A2:A500 misses your paste.
-- #REF!: something sits in C3:C500 blocking the spill. Clear it.
-- A name twice: copies differ past case/spaces (bob@ vs bob+news@).
-  Different addresses; merge by hand.
-- Over 499 rows: widen BOTH ranges (A2:A5000 twice) or the tail is
+TROUBLESHOOTING
+- #CALC! or empty: no cell holds @, or A2:A500 misses your paste.
+- #REF!: something in C3:C500 blocks the spill. Clear that column.
+- A name twice: the copies differ past case or spaces, e.g.
+  bob@x.com vs bob+news@x.com. Different addresses; merge by hand.
+- Over 499 rows: widen BOTH ranges to A2:A5000, or the tail is
   silently ignored. Spaces-only cells drop with the blanks.
+- Want a count first? Wrap it: =COUNTA(SORT(UNIQUE(FILTER(...))))
+  tells you how many unique addresses survive before you mail.
 """
 
 
 def main():
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(TEXT)
-    print(len(TEXT), "chars")
+        fh.write(ENTRY)
+    print(len(ENTRY), "chars")
 
 
 if __name__ == "__main__":
